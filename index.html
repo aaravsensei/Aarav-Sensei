@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JFT-Basic CBT Mock Test</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+  body { background-color: #161b22; color: #ffffff; display: flex; flex-direction: column; height: 100vh; }
+  
+  /* Top Header */
+  .top-bar { background: #1c2128; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #30363d; }
+  .q-info div { font-size: 14px; font-weight: bold; margin-bottom: 3px; }
+  .timer-box { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: bold; }
+  .finish-btn { background: #f2cc60; color: #000; border: none; padding: 10px 14px; border-radius: 5px; font-weight: bold; cursor: pointer; }
+
+  /* Green Info Strip */
+  .sub-bar { background: #5a9e33; padding: 6px 15px; font-size: 12px; font-weight: bold; line-height: 1.4; }
+
+  /* Main Layout */
+  .main-container { display: flex; flex: 1; overflow: hidden; }
+
+  /* Left Sidebar */
+  .sidebar { width: 85px; background: #1c2128; display: flex; border-right: 1px solid #30363d; }
+  .sections-col { width: 35px; padding: 5px 2px; display: flex; flex-direction: column; gap: 10px; font-size: 9px; text-align: center; border-right: 1px solid #30363d; }
+  .sec-pill { width: 6px; height: 45px; background: #8b949e; margin: 3px auto; border-radius: 3px; }
+  .sec-pill.active { background: #5a9e33; }
+  
+  .q-list { flex: 1; overflow-y: auto; padding: 5px; display: flex; flex-direction: column; gap: 5px; }
+  .q-num-btn { background: #8b949e; color: #000; border: none; padding: 8px 0; border-radius: 4px; font-weight: bold; cursor: pointer; position: relative; }
+  .q-num-btn.answered { background: #5a9e33; color: #fff; }
+  .q-num-btn.current { outline: 2px solid #ffffff; text-decoration: underline; }
+  .q-num-btn.flagged::after { content: "⚑"; position: absolute; right: 2px; top: 1px; font-size: 10px; color: #ffeb3b; }
+
+  /* Question Area */
+  .content-area { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; }
+  .instruction-box { background: #212936; padding: 12px; border-radius: 5px; margin-bottom: 15px; font-size: 15px; border-left: 4px solid #58a6ff; }
+  .question-text { font-size: 18px; margin-bottom: 20px; line-height: 1.6; }
+  .options-list { display: flex; flex-direction: column; gap: 12px; }
+  .option-card { background: #1c2128; border: 2px solid #8b949e; padding: 15px; border-radius: 6px; font-size: 17px; cursor: pointer; transition: 0.2s; }
+  .option-card.selected { border-color: #5a9e33; background: #233822; }
+
+  /* Bottom Footer */
+  .footer-bar { background: #1c2128; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; border-top: 2px solid #5a9e33; }
+  .nav-group { display: flex; gap: 8px; }
+  .btn-green { background: #5a9e33; color: #fff; border: none; padding: 10px 16px; border-radius: 5px; font-weight: bold; cursor: pointer; }
+  .btn-flag { background: #5a9e33; color: #fff; border: none; padding: 10px 12px; border-radius: 5px; cursor: pointer; }
+  .btn-flag.active { background: #d29922; }
+
+  /* Result Screen */
+  #result-screen { display: none; padding: 30px 20px; text-align: center; }
+  .score-box { background: #21262d; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #5a9e33; }
+</style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="q-info">
+      <div id="q-title">Question: 1</div>
+      <div id="sec-title">Section: Script and Vocabulary</div>
+    </div>
+    <div class="timer-box">
+      <span>🕒</span>
+      <div>
+        <div style="font-size:10px; color:#8b949e;">Time Remaining</div>
+        <div id="timer">01:00:00</div>
+      </div>
+    </div>
+    <button class="finish-btn" onclick="finishExam()">Finish Exam</button>
+  </div>
+
+  <div class="sub-bar">
+    <div>Test: Japan Foundation Test for Basic Japanese</div>
+    <div>Candidate: AARAV SENSEI</div>
+  </div>
+
+  <div class="main-container" id="exam-screen">
+    <div class="sidebar">
+      <div class="sections-col">
+        <div>Scri...<div class="sec-pill active" id="pill-0"></div></div>
+        <div>Co...<div class="sec-pill" id="pill-1"></div></div>
+        <div>List...<div class="sec-pill" id="pill-2"></div></div>
+        <div>Rea...<div class="sec-pill" id="pill-3"></div></div>
+      </div>
+      <div class="q-list" id="q-palette"></div>
+    </div>
+
+    <div class="content-area">
+      <div class="instruction-box" id="instruction">Choose the best answer.</div>
+      <div class="question-text" id="question-text"></div>
+      <div class="options-list" id="options-container"></div>
+    </div>
+  </div>
+
+  <div id="result-screen">
+    <h2>JFT-Basic Mock Test Result</h2>
+    <div class="score-box">
+      <h1 id="final-score" style="color:#5a9e33; font-size: 36px;"></h1>
+      <p id="pass-status" style="margin-top:10px; font-size:18px;"></p>
+    </div>
+    <button class="btn-green" onclick="location.reload()">Restart Test</button>
+  </div>
+
+  <div class="footer-bar" id="footer-bar">
+    <div style="font-size:20px;">▦</div>
+    <div class="nav-group">
+      <button class="btn-flag" id="flag-btn" onclick="toggleFlag()">⚑</button>
+      <button class="btn-green" onclick="prevQ()">&lt; Back</button>
+      <button class="btn-green" onclick="nextQ()">Next &gt;</button>
+    </div>
+  </div>
+
+<script>
+  // यहाँबाट नयाँ प्रश्नहरू थप्न वा सच्याउन सक्नुहुन्छ
+  const questions = [
+    {
+      section: "Script and Vocabulary",
+      secIndex: 0,
+      instruction: "Choose the best answer.",
+      text: "日本語の勉強を＿＿＿つもりです。",
+      options: ["つづける", "つづけます", "つづけて"],
+      answer: 0
+    },
+    {
+      section: "Script and Vocabulary",
+      secIndex: 0,
+      instruction: "Choose the correct reading for the underlined kanji.",
+      text: "毎日、<u>新聞</u>を読みます。",
+      options: ["しんぶん", "しんぷん", "じんぶん"],
+      answer: 0
+    },
+    {
+      section: "Conversation and Expression",
+      secIndex: 1,
+      instruction: "Choose the best expression for the situation.",
+      text: "A：すみません、今 何時ですか。<br>B：＿＿＿＿＿。",
+      options: ["3時15分です", "3月15日です", "3つあります"],
+      answer: 0
+    },
+    {
+      section: "Reading Comprehension",
+      secIndex: 3,
+      instruction: "Read the notice and answer the question.",
+      text: "【お知らせ】<br>あしたは 雨ですから、サッカーの れんしゅうは ありません。<br><br>質問：あした 何をしますか。",
+      options: ["サッカーを しません。", "雨の中で サッカーを します。", "あさって れんしゅうします。"],
+      answer: 0
+    }
+  ];
+
+  let currentIdx = 0;
+  let userAnswers = new Array(questions.length).fill(null);
+  let flagged = new Array(questions.length).fill(false);
+  let totalSeconds = 60 * 60; // 60 minutes
+
+  function startTimer() {
+    setInterval(() => {
+      if (totalSeconds <= 0) { finishExam(); return; }
+      totalSeconds--;
+      let h = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+      let m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+      let s = String(totalSeconds % 60).padStart(2, '0');
+      document.getElementById('timer').innerText = `${h}:${m}:${s}`;
+    }, 1000);
+  }
+
+  function renderPalette() {
+    const palette = document.getElementById('q-palette');
+    palette.innerHTML = '';
+    questions.forEach((_, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'q-num-btn';
+      if (userAnswers[idx] !== null) btn.classList.add('answered');
+      if (idx === currentIdx) btn.classList.add('current');
+      if (flagged[idx]) btn.classList.add('flagged');
+      btn.innerText = idx + 1;
+      btn.onclick = () => { currentIdx = idx; loadQuestion(); };
+      palette.appendChild(btn);
+    });
+  }
+
+  function loadQuestion() {
+    const q = questions[currentIdx];
+    document.getElementById('q-title').innerText = `Question: ${currentIdx + 1}`;
+    document.getElementById('sec-title').innerText = `Section: ${q.section}`;
+    document.getElementById('instruction').innerText = q.instruction;
+    document.getElementById('question-text').innerHTML = q.text;
+    
+    document.querySelectorAll('.sec-pill').forEach((el, i) => {
+      el.classList.toggle('active', i === q.secIndex);
+    });
+
+    document.getElementById('flag-btn').classList.toggle('active', flagged[currentIdx]);
+
+    const optContainer = document.getElementById('options-container');
+    optContainer.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const div = document.createElement('div');
+      div.className = 'option-card' + (userAnswers[currentIdx] === i ? ' selected' : '');
+      div.innerText = opt;
+      div.onclick = () => {
+        userAnswers[currentIdx] = i;
+        loadQuestion();
+      };
+      optContainer.appendChild(div);
+    });
+    renderPalette();
+  }
+
+  function nextQ() { if (currentIdx < questions.length - 1) { currentIdx++; loadQuestion(); } }
+  function prevQ() { if (currentIdx > 0) { currentIdx--; loadQuestion(); } }
+  function toggleFlag() { flagged[currentIdx] = !flagged[currentIdx]; loadQuestion(); }
+
+  function finishExam() {
+    let correct = 0;
+    questions.forEach((q, i) => { if (userAnswers[i] === q.answer) correct++; });
+    let score = Math.round((correct / questions.length) * 250);
+    document.getElementById('exam-screen').style.display = 'none';
+    document.getElementById('footer-bar').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'block';
+    document.getElementById('final-score').innerText = `${score} / 250`;
+    document.getElementById('pass-status').innerText = score >= 200 ? "合格 (PASSED)" : "不合格 (NOT PASSED - 200 needed)";
+  }
+
+  loadQuestion();
+  startTimer();
+</script>
+</body>
+</html>
